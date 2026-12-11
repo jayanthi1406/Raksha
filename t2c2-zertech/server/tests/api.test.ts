@@ -35,7 +35,10 @@ before(async () => {
   await initializeDatabase(db);
   const { app } = createApp({ db, jwtSecret: 'test-only-secret-at-least-32-characters', geminiApiKey: '', authRateLimit: 100 });
   server = app.listen(0, '127.0.0.1');
-  await new Promise<void>((resolve) => server.once('listening', resolve));
+  await new Promise<void>((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
   baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
