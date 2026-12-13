@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>RAKSHA — Personal Safety & Digital Threat Shield (Mysuru & Bengaluru)</title>
     <meta name="description" content="Personal safety companion and digital threat shield for Mysuru and Bengaluru, Karnataka" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,85 +46,324 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
+      :root {
+        color-scheme: dark;
+        --rk-bg: #080f1b;
+        --rk-surface: #101a29;
+        --rk-surface-raised: #162337;
+        --rk-surface-inset: #0b1422;
+        --rk-border: #2a394e;
+        --rk-text: #f3f6fb;
+        --rk-muted: #b1bdcd;
+        --rk-subtle: #8493a8;
+        --rk-cyan: #55c6dc;
+        --rk-cyan-strong: #168ca4;
+        --rk-danger: #e85d6f;
+        --rk-danger-strong: #c93e52;
+        --rk-success: #55c79c;
+        --rk-caution: #e8b754;
+        --rk-space-1: 0.25rem;
+        --rk-space-2: 0.5rem;
+        --rk-space-3: 0.75rem;
+        --rk-space-4: 1rem;
+        --rk-space-5: 1.25rem;
+        --rk-space-6: 1.5rem;
+        --rk-radius-control: 0.75rem;
+        --rk-radius-card: 1.125rem;
+        --rk-radius-large: 1.5rem;
+        --rk-shadow-card: 0 12px 32px rgba(0, 0, 0, 0.18);
+        --rk-safe-top: env(safe-area-inset-top, 0px);
+        --rk-safe-bottom: env(safe-area-inset-bottom, 0px);
+        --rk-layer-header: 40;
+        --rk-layer-dock: 50;
+        --rk-layer-menu: 55;
+        --rk-layer-dialog: 60;
+        --rk-layer-auth: 70;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html { min-height: 100%; scroll-padding-top: 5rem; }
       body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: clip;
+        background: var(--rk-bg);
+        color: var(--rk-text);
         font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
       }
-      .leaflet-popup-content-wrapper {
-        background: #0f172a;
-        color: #f1f5f9;
-        border: 1px solid #334155;
-        border-radius: 12px;
+      button, input, select, textarea { font: inherit; }
+      button, a, select { touch-action: manipulation; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      input, select, textarea { scroll-margin-block: 1rem; }
+      button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+      textarea:focus-visible, [tabindex]:focus-visible {
+        outline: 3px solid var(--rk-cyan);
+        outline-offset: 2px;
       }
-      .leaflet-popup-tip {
-        background: #0f172a;
+      img, svg { max-width: 100%; }
+
+      .rk-header {
+        position: sticky;
+        top: 0;
+        z-index: var(--rk-layer-header) !important;
+        display: grid;
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: clamp(0.5rem, 1.5vw, 1.25rem);
+        padding: calc(0.65rem + var(--rk-safe-top)) clamp(0.75rem, 2.5vw, 2rem) 0.65rem;
+        background: rgba(10, 18, 31, 0.96);
+        border-bottom: 1px solid rgba(130, 151, 178, 0.18);
+        backdrop-filter: blur(18px);
       }
-      /* 100% ZERO-API-KEY Dark Mode Filter for OpenStreetMap */
-      .map-dark-tiles .leaflet-tile {
-        filter: brightness(0.65) invert(1) contrast(3) hue-rotate(200deg) saturate(0.28) brightness(0.72) !important;
+      .rk-header-brand, .rk-brand-copy, .rk-header-actions { min-width: 0; }
+      .rk-header-brand { display: flex; align-items: center; gap: 0.75rem; }
+      .rk-brand-copy { display: grid; gap: 0.15rem; }
+      .rk-brand-row, .rk-city-row, .rk-header-actions { display: flex; align-items: center; }
+      .rk-brand-row { gap: 0.5rem; min-width: 0; }
+      .rk-brand-mark { width: 2.5rem; height: 2.5rem; flex: 0 0 auto; border-radius: 0.875rem; background: var(--rk-cyan-strong) !important; box-shadow: none !important; }
+      .rk-brand-name { font-size: 1.2rem; line-height: 1.1; letter-spacing: 0.015em; }
+      .rk-brand-tag { color: var(--rk-muted); font-size: 0.72rem; white-space: nowrap; }
+      .rk-city-row { gap: 0.5rem; min-width: 0; }
+      .rk-city-toggle { flex: 0 0 auto; }
+      .rk-city-caption { min-width: 0; overflow: hidden; color: var(--rk-muted); font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
+      .rk-desktop-nav { justify-self: center; min-width: 0; }
+      .rk-map-selector-row, .rk-area-picker { min-width: 0; }
+      .rk-area-picker select { width: min(17rem, calc(100vw - 6rem)); min-width: 0; max-width: 100%; }
+      .rk-header-actions { justify-content: flex-end; gap: 0.5rem; }
+      .rk-account-button { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rk-emergency-button { min-height: 2.75rem; white-space: nowrap; }
+      .rk-header button, .rk-header a { min-height: 2.75rem; }
+      .rk-feature-card { width: 100%; border: 1px solid var(--rk-border); border-radius: var(--rk-radius-card); padding: 1.25rem; background: var(--rk-surface); }
+      .nav-tab-btn { min-height: 2.75rem; }
+      .nav-tab-btn.is-active { color: var(--rk-cyan) !important; background: rgba(85, 198, 220, 0.1) !important; border: 1px solid rgba(85, 198, 220, 0.26); }
+      .mobile-nav-btn.is-active { border-color: rgba(85, 198, 220, 0.22) !important; background: rgba(85, 198, 220, 0.1) !important; color: var(--rk-cyan) !important; }
+
+      .rk-main {
+        width: min(100%, 1240px);
+        min-width: 0;
+        margin-inline: auto;
+        padding: clamp(1rem, 2.5vw, 1.75rem) clamp(0.75rem, 2.5vw, 1.75rem) calc(6rem + var(--rk-safe-bottom));
       }
-      #leaflet-map {
-        min-height: 480px;
-        background-color: #0b1322 !important;
+      .rk-screen { display: none; min-width: 0; flex-direction: column; gap: clamp(1rem, 2.2vw, 1.5rem); }
+      .rk-screen:not(.hidden) { display: flex; }
+      .rk-screen.hidden { display: none !important; }
+      .rk-screen > * { min-width: 0; margin-top: 0 !important; }
+      .rk-screen h2 { max-width: 100%; font-size: clamp(1.35rem, 2.2vw, 1.8rem); line-height: 1.2; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+      .rk-screen > div:first-child > p, .rk-screen > div:first-child p { max-width: 68ch; color: var(--rk-muted); font-size: 0.875rem; line-height: 1.55; }
+      .rk-panel {
+        min-width: 0;
+        background: var(--rk-surface) !important;
+        border-color: var(--rk-border) !important;
+        border-radius: var(--rk-radius-card) !important;
+        box-shadow: var(--rk-shadow-card) !important;
       }
-      .leaflet-container {
-        background-color: #0b1322 !important;
+      .rk-subpanel { min-width: 0; background: var(--rk-surface-raised) !important; border-color: rgba(132, 153, 181, 0.2) !important; border-radius: var(--rk-radius-control) !important; }
+      .rk-feature-card { min-height: 9rem; text-align: left; color: inherit; cursor: pointer; }
+      .rk-feature-card:hover { transform: translateY(-2px); border-color: rgba(85, 198, 220, 0.55); }
+      .rk-feature-card:active { transform: translateY(0); }
+      .rk-feature-card h3, .rk-feature-card h4 { line-height: 1.3; }
+      .rk-data-note { color: var(--rk-subtle); font-size: 0.78rem; line-height: 1.45; }
+
+      .rk-mobile-dock {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: var(--rk-layer-dock) !important;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.2rem;
+        padding-top: 0.4rem;
+        padding-right: max(0.5rem, env(safe-area-inset-right, 0px));
+        padding-bottom: calc(0.4rem + var(--rk-safe-bottom));
+        padding-left: max(0.5rem, env(safe-area-inset-left, 0px));
+        border-top: 1px solid rgba(130, 151, 178, 0.22);
+        background: rgba(10, 18, 31, 0.97);
+        box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.24);
+        backdrop-filter: blur(18px);
+        transition: transform 180ms ease;
       }
-      .pulse-emergency {
-        animation: pulse-coral 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      .rk-mobile-dock .mobile-nav-btn {
+        display: flex;
+        min-width: 0;
+        min-height: 3rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.125rem;
+        padding: 0.25rem 0.125rem;
+        border: 1px solid transparent;
+        border-radius: 0.8rem;
+        background: transparent;
+        color: var(--rk-muted);
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.1;
+        white-space: nowrap;
       }
-      @keyframes pulse-coral {
-        0%, 100% {
-          opacity: 1;
-          box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.7);
-        }
-        50% {
-          opacity: .85;
-          box-shadow: 0 0 0 20px rgba(244, 63, 94, 0);
-        }
+      .rk-mobile-dock .mobile-nav-btn svg { width: 1.25rem; height: 1.25rem; margin: 0; }
+      .rk-mobile-dock .mobile-nav-btn.is-active { border-color: rgba(85, 198, 220, 0.22); background: rgba(85, 198, 220, 0.1); color: var(--rk-cyan); }
+      .rk-more-menu {
+        position: fixed;
+        right: 0.75rem;
+        bottom: calc(4.75rem + var(--rk-safe-bottom));
+        z-index: var(--rk-layer-menu) !important;
+        width: min(15rem, calc(100vw - 1.5rem));
+        padding: 0.5rem;
+        border: 1px solid var(--rk-border);
+        border-radius: var(--rk-radius-card);
+        background: #111d2d;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
       }
-      ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+      .rk-more-menu button { display: flex; width: 100%; min-height: 3rem; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border: 0; border-radius: 0.7rem; background: transparent; color: var(--rk-text); text-align: left; }
+      .rk-more-menu button:hover { background: rgba(85, 198, 220, 0.1); }
+      body.keyboard-open .rk-mobile-dock { transform: translateY(calc(100% + var(--rk-safe-bottom))); pointer-events: none; }
+
+      .rk-modal-backdrop { z-index: var(--rk-layer-dialog) !important; padding: max(1rem, var(--rk-safe-top)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, var(--rk-safe-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+      .rk-modal-backdrop.hidden { display: none !important; }
+      .rk-dialog { position: relative; z-index: 1; width: min(100%, 30rem); max-height: calc(100dvh - 2rem - var(--rk-safe-top) - var(--rk-safe-bottom)); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--rk-radius-large) !important; }
+      .rk-auth-backdrop { z-index: var(--rk-layer-auth) !important; padding: max(1rem, var(--rk-safe-top)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, var(--rk-safe-bottom)) max(1rem, env(safe-area-inset-left, 0px)); overflow-y: auto; align-items: safe center; }
+      .rk-auth-card { max-height: calc(100dvh - 2rem - var(--rk-safe-top) - var(--rk-safe-bottom)); overflow-y: auto; }
+      .rk-dialog input, .rk-dialog textarea, .rk-dialog select { min-height: 2.875rem; font-size: 1rem; }
+      #chat-panel { height: min(38rem, calc(100dvh - 15rem)); min-height: 22rem; }
+      #chat-messages { min-height: 0; overscroll-behavior: contain; }
+      #chat-input { min-width: 0; min-height: 3rem; font-size: 1rem; }
+      #leaflet-map { width: 100%; height: 100%; min-height: 0; background: #101a29 !important; }
+      .rk-map-frame { height: clamp(19rem, 54dvh, 34rem); min-height: 18rem; }
+      .leaflet-container { width: 100%; height: 100%; background: #101a29 !important; }
+      .leaflet-popup-content-wrapper { background: #111d2d; color: var(--rk-text); border: 1px solid var(--rk-border); border-radius: 0.875rem; }
+      .leaflet-popup-tip { background: #111d2d; }
+      .map-dark-tiles .leaflet-tile { filter: brightness(0.65) invert(1) contrast(3) hue-rotate(200deg) saturate(0.28) brightness(0.72) !important; }
+      .pulse-emergency { animation: pulse-coral 1.8s ease-out infinite; }
+      @keyframes pulse-coral { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 93, 111, 0.34); } 50% { box-shadow: 0 0 0 10px rgba(232, 93, 111, 0); } }
+      ::-webkit-scrollbar { width: 7px; height: 7px; }
+      ::-webkit-scrollbar-track { background: #090f1a; }
+      ::-webkit-scrollbar-thumb { background: #26354a; border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: #364960; }
+
+      @media (max-width: 1199px) {
+        .rk-header { grid-template-columns: minmax(0, 1fr) auto; }
+        .rk-desktop-nav { display: none !important; }
+        .rk-mobile-dock { display: grid !important; }
+        .rk-main { padding-bottom: calc(6rem + var(--rk-safe-bottom)); }
       }
-      ::-webkit-scrollbar-track {
-        background: #090e1a;
+      @media (min-width: 1200px) {
+        .rk-header { grid-template-columns: minmax(13rem, auto) minmax(0, 1fr) auto; }
+        .rk-desktop-nav { display: flex !important; }
+        .rk-mobile-dock, .rk-more-menu { display: none !important; }
+        .rk-main { padding-bottom: 2rem; }
       }
-      ::-webkit-scrollbar-thumb {
-        background: #1e293b;
-        border-radius: 9999px;
+      @media (max-width: 600px) {
+        .rk-header { gap: 0.4rem; padding-left: max(0.625rem, env(safe-area-inset-left, 0px)); padding-right: max(0.625rem, env(safe-area-inset-right, 0px)); }
+        .rk-header-brand { gap: 0.5rem; }
+        .rk-brand-mark { width: 2.125rem; height: 2.125rem; border-radius: 0.7rem; }
+        .rk-brand-name { font-size: 1rem; }
+        .rk-brand-tag { display: none; }
+        .rk-city-toggle { display: none !important; }
+        .rk-city-caption { max-width: 7.5rem; font-size: 0.7rem; }
+        .rk-header-actions { gap: 0.3rem; }
+        .rk-account-button { max-width: 4.1rem; min-height: 2.65rem; padding-inline: 0.45rem !important; font-size: 0.68rem !important; }
+        .rk-emergency-button { min-height: 2.65rem; gap: 0.35rem !important; padding-inline: 0.65rem !important; font-size: 0.75rem !important; }
+        .rk-main { padding-inline: 0.75rem; }
+        input, select, textarea { font-size: 1rem !important; }
+        .rk-screen button, .rk-screen a { min-height: 2.75rem; }
+        .rk-feature-card { min-height: auto; }
+        .rk-feature-card:active { transform: translateY(0); }
+        .rk-screen h2 { font-size: clamp(1.3rem, 6vw, 1.65rem); }
+        .rk-panel { padding: 1rem !important; }
+        #screen-home .rk-zone-panel { padding: 1rem !important; }
+        #screen-home .rk-zone-heading { align-items: flex-start; }
+        #screen-home .rk-zone-title { font-size: 1.35rem; line-height: 1.2; }
+        #screen-home .rk-zone-score { padding: 0.55rem 0.7rem; }
+        #screen-home .rk-sos-panel { align-items: stretch; padding: 1rem !important; gap: 1rem; }
+        #screen-home .rk-sos-intro { align-items: flex-start; text-align: left; }
+        #screen-home .rk-sos-intro .rk-home-sos-button { width: 4rem; height: 4rem; font-size: 1.25rem; }
+        #screen-home .rk-helplines { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #screen-home .rk-helplines a { justify-content: center; min-height: 2.75rem; padding-inline: 0.5rem; }
+        #screen-home .rk-feature-grid { grid-template-columns: 1fr; }
+        #screen-map .rk-map-control-row { align-items: stretch; }
+        #screen-map .rk-map-selector-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+        #screen-map .rk-area-picker { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+        #screen-map .rk-area-picker select { width: 100%; }
+        #screen-map .rk-layer-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #screen-map .rk-layer-controls button { justify-content: flex-start; min-height: 2.75rem; padding-inline: 0.6rem; font-size: 0.72rem; }
+        #screen-map .rk-basemap { width: 100%; flex-wrap: wrap; }
+        #screen-map .rk-basemap button { flex: 1 1 auto; min-height: 2.75rem; padding-inline: 0.5rem; font-size: 0.7rem; }
+        #screen-map .rk-map-grid { gap: 0.75rem; }
+        #screen-map .rk-map-frame { height: clamp(18rem, 48dvh, 26rem); min-height: 17rem; }
+        #screen-map #map-detail-panel { gap: 1rem; }
+        #screen-map .rk-detail-row { align-items: flex-start; gap: 0.5rem; }
+        #screen-map .rk-detail-row > :last-child { max-width: 58%; text-align: right; overflow-wrap: anywhere; }
+        #screen-fraud .rk-fraud-tabs { display: grid; grid-template-columns: 1fr; gap: 0.5rem; border: 0; padding: 0; }
+        #screen-fraud .rk-fraud-tabs button { min-height: 2.75rem; text-align: left; }
+        #screen-fraud .rk-fraud-actions { align-items: stretch; flex-direction: column; }
+        #screen-fraud .rk-fraud-actions button { justify-content: center; min-height: 2.875rem; }
+        #screen-contacts .rk-contact-heading { align-items: flex-start; gap: 0.75rem; }
+        #screen-contacts .rk-contact-heading button { flex: 0 0 auto; min-height: 2.75rem; }
+        #screen-contacts .rk-contact-card { align-items: flex-start; gap: 0.75rem; }
+        #screen-contacts .rk-contact-card > div:first-child { min-width: 0; }
+        #screen-contacts .rk-contact-card > div:first-child > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+        #screen-contacts .rk-helpline { align-items: flex-start; gap: 0.5rem; }
+        #screen-contacts .rk-helpline > div:first-child { min-width: 0; }
+        #screen-contacts .rk-helpline a { min-width: 3.25rem; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; }
+        #screen-advisor .rk-chat-panel { height: min(64dvh, 36rem); min-height: 20rem; }
+        #screen-advisor .rk-chat-composer { align-items: stretch; padding: 0.75rem; gap: 0.5rem; }
+        #screen-advisor .rk-chat-composer button { flex: 0 0 3rem; min-height: 3rem; }
       }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #334155;
+      @media (max-width: 360px) {
+        .rk-city-caption { max-width: 5.5rem; }
+        .rk-brand-name { font-size: 0.95rem; }
+        .rk-emergency-button { padding-inline: 0.5rem !important; }
+        #screen-home .rk-zone-heading { flex-direction: column; }
+        #screen-home .rk-zone-score { align-self: flex-start; }
+      }
+      @media (max-height: 640px) and (max-width: 1199px) {
+        .rk-main { padding-top: 0.75rem; }
+        .rk-dialog { max-height: calc(100dvh - 1rem - var(--rk-safe-top) - var(--rk-safe-bottom)); }
+        #screen-advisor .rk-chat-panel { height: min(58dvh, 28rem); min-height: 17rem; }
+        .rk-mobile-dock { padding-block: 0.2rem; }
+      }
+      @media (max-width: 600px) {
+        body.keyboard-open .rk-main { padding-bottom: max(1rem, var(--rk-safe-bottom)); }
+        body.keyboard-open #screen-advisor .rk-chat-panel { height: max(12rem, calc(100dvh - 12rem)); min-height: 12rem; }
+        body.keyboard-open #screen-advisor #chat-messages { padding: 0.75rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        .pulse-emergency { animation: none !important; }
       }
     </style>
   </head>
   <body class="bg-[#070c17] text-slate-100 min-h-screen flex flex-col antialiased selection:bg-rose-500 selection:text-white">
 
     <!-- TOP HEADER -->
-    <header class="sticky top-0 z-40 bg-[#0c1424]/90 backdrop-blur-md border-b border-slate-800/80 px-4 lg:px-8 py-3 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-950/40">
+    <header id="app-header" class="rk-header sticky top-0 z-40 bg-[#0c1424]/90 backdrop-blur-md border-b border-slate-800/80 px-4 lg:px-8 py-3 flex items-center justify-between">
+      <div class="rk-header-brand flex items-center space-x-3">
+        <div class="rk-brand-mark w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-950/40">
           <i data-lucide="shield-alert" class="w-5 h-5 text-white"></i>
         </div>
-        <div>
-          <div class="flex items-center space-x-2">
-            <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">RAKSHA</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Account protected
+        <div class="rk-brand-copy">
+          <div class="rk-brand-row flex items-center space-x-2">
+            <span class="rk-brand-name text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">RAKSHA</span>
+            <span class="rk-brand-tag px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-700/40 text-slate-300 border border-slate-600/40">Personal safety</span>
             </span>
           </div>
           
           <!-- CITY SELECTION TOGGLE IN HEADER -->
-          <div class="flex items-center gap-2 mt-0.5">
-            <div class="flex items-center bg-[#131e36] p-0.5 rounded-lg border border-slate-700">
-              <button onclick="setCity('mysuru')" id="header-btn-mysuru" class="city-btn px-2 py-0.5 rounded text-[11px] font-bold bg-cyan-500 text-slate-950 transition">
+          <div class="rk-city-row flex items-center gap-2 mt-0.5">
+            <div class="rk-city-toggle flex items-center bg-[#131e36] p-0.5 rounded-lg border border-slate-700">
+              <button type="button" aria-label="Show Mysuru" onclick="setCity('mysuru')" id="header-btn-mysuru" class="city-btn px-2 py-0.5 rounded text-[11px] font-bold bg-cyan-500 text-slate-950 transition">
                 Mysuru 🏰
               </button>
-              <button onclick="setCity('bengaluru')" id="header-btn-bengaluru" class="city-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-400 hover:text-white transition">
+              <button type="button" aria-label="Show Bengaluru" onclick="setCity('bengaluru')" id="header-btn-bengaluru" class="city-btn px-2 py-0.5 rounded text-[11px] font-medium text-slate-400 hover:text-white transition">
                 Bengaluru 🏙️
               </button>
             </div>
-            <span id="header-city-label" class="text-[11px] text-slate-400 flex items-center gap-1">
+            <span id="header-city-label" class="rk-city-caption text-[11px] text-slate-400 flex items-center gap-1">
               <i data-lucide="map-pin" class="w-3 h-3 text-cyan-400"></i> Mysuru, Karnataka
             </span>
           </div>
@@ -132,7 +371,7 @@
       </div>
 
       <!-- DESKTOP TOP NAV -->
-      <nav class="hidden md:flex items-center bg-[#111b30] p-1 rounded-xl border border-slate-800">
+      <nav aria-label="Primary navigation" class="rk-desktop-nav hidden md:flex items-center bg-[#111b30] p-1 rounded-xl border border-slate-800">
         <button onclick="switchTab('home')" class="nav-tab-btn active px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-white bg-slate-800/80" data-tab="home">
           <i data-lucide="home" class="w-4 h-4"></i> Home
         </button>
@@ -153,20 +392,22 @@
         </button>
       </nav>
 
-      <button id="account-button" onclick="signOut()" class="text-[10px] md:text-xs text-slate-300 hover:text-white px-2 md:px-3 py-2 rounded-lg border border-slate-700">Sign in</button>
+      <div class="rk-header-actions">
+      <button id="account-button" onclick="signOut()" class="rk-account-button text-[10px] md:text-xs text-slate-300 hover:text-white px-2 md:px-3 py-2 rounded-lg border border-slate-700">Sign in</button>
 
       <!-- QUICK SOS TOP BUTTON -->
-      <button onclick="triggerSosCountdown()" class="pulse-emergency bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg shadow-rose-900/40 transition active:scale-95">
+      <button type="button" aria-label="Start SOS countdown and call 112" onclick="triggerSosCountdown()" class="rk-emergency-button pulse-emergency bg-rose-600 hover:bg-rose-500 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg shadow-rose-900/40 transition active:scale-95">
         <i data-lucide="bell-ring" class="w-4 h-4"></i>
         <span>SOS 112</span>
       </button>
+      </div>
     </header>
 
-    <div id="auth-overlay" class="fixed inset-0 z-[60] bg-[#070c17]/95 backdrop-blur-md flex items-center justify-center p-4">
-      <div class="w-full max-w-md bg-[#0f172a] border border-slate-700 rounded-2xl p-6 shadow-2xl">
+    <div id="auth-overlay" class="rk-auth-backdrop fixed inset-0 z-[60] bg-[#070c17]/95 backdrop-blur-md flex items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="auth-title" class="rk-auth-card w-full max-w-md bg-[#0f172a] border border-slate-700 rounded-2xl p-6 shadow-2xl">
         <div class="flex items-center gap-3 mb-5">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center"><i data-lucide="shield-alert" class="w-5 h-5 text-white"></i></div>
-          <div><h2 class="text-xl font-extrabold">RAKSHA account</h2><p class="text-xs text-slate-400">Sign in to access your saved contacts and history.</p></div>
+          <div><h2 id="auth-title" class="text-xl font-extrabold">RAKSHA account</h2><p class="text-xs text-slate-400">Sign in to access your saved contacts and history.</p></div>
         </div>
         <form id="login-form" onsubmit="submitLogin(event)" class="space-y-3">
           <label class="block text-xs text-slate-300">Email<input id="login-email" type="email" required autocomplete="email" maxlength="254" class="mt-1 w-full bg-[#080d1a] border border-slate-700 rounded-xl p-3 text-white" /></label>
@@ -186,22 +427,22 @@
     </div>
 
     <!-- MAIN VIEW CONTAINER -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 pb-24 md:pb-8">
+    <main class="rk-main flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 pb-24 md:pb-8">
 
       <!-- ================= SCREEN 1: HOME SCREEN ================= -->
-      <section id="screen-home" class="screen-view space-y-6">
+      <section id="screen-home" class="rk-screen screen-view space-y-6" aria-hidden="false">
         
         <!-- TOP BANNER: LIVE SAFETY STATUS -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="md:col-span-2 bg-gradient-to-br from-[#10192e] to-[#0d1424] border border-slate-800 rounded-2xl p-6 relative overflow-hidden shadow-xl">
+          <div class="rk-panel rk-zone-panel md:col-span-2 bg-gradient-to-br from-[#10192e] to-[#0d1424] border border-slate-800 rounded-2xl p-6 relative overflow-hidden shadow-xl">
             <div class="absolute -right-8 -top-8 w-44 h-44 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
             
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div class="rk-zone-heading flex flex-wrap items-center justify-between gap-4 mb-4">
               <div>
-                <span class="text-xs uppercase font-bold tracking-wider text-cyan-400">Current Zone Assessment</span>
-                <h2 id="home-zone-title" class="text-2xl font-extrabold text-white mt-0.5">Mysuru Heritage & K.R. Circle</h2>
+                <span class="text-xs uppercase font-bold tracking-wider text-cyan-400">Area Reference</span>
+                <h2 id="home-zone-title" class="rk-zone-title text-2xl font-extrabold text-white mt-0.5">Mysuru Heritage & K.R. Circle</h2>
               </div>
-              <div class="flex items-center gap-3 bg-[#131e36] px-4 py-2 rounded-xl border border-slate-700/60">
+              <div class="rk-zone-score flex items-center gap-3 bg-[#131e36] px-4 py-2 rounded-xl border border-slate-700/60" aria-label="Project reference safety score">
                 <div class="text-right">
                   <div id="home-safety-score" class="text-2xl font-black text-emerald-400 leading-none">88<span class="text-sm font-normal text-slate-400">/100</span></div>
                   <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Safety Index</span>
@@ -212,9 +453,10 @@
               </div>
             </div>
 
-            <p id="home-zone-desc" class="text-slate-300 text-sm leading-relaxed mb-5">
-              Continuous 24/7 Karnataka State Police presence, automated CCTV grid, and active street illumination along Sayyaji Rao Road corridor.
+            <p id="home-zone-desc" class="text-slate-300 text-sm leading-relaxed mb-3">
+              Curated project reference details for this area. Conditions can change; verify locally and use official services for current information.
             </p>
+            <p class="rk-data-note mb-4">Reference data only · not a live safety assessment</p>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div class="bg-[#131e36]/70 p-2.5 rounded-xl border border-slate-700/50">
@@ -237,7 +479,7 @@
           </div>
 
           <!-- PROXIMITY ADVISORY CARD -->
-          <div class="bg-gradient-to-br from-amber-950/20 to-[#121929] border border-amber-900/40 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+          <div class="rk-panel bg-gradient-to-br from-amber-950/20 to-[#121929] border border-amber-900/40 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
             <div>
               <div class="flex items-center gap-2 text-amber-400 font-semibold text-sm mb-2">
                 <i data-lucide="alert-triangle" class="w-4 h-4"></i>
@@ -258,19 +500,19 @@
         </div>
 
         <!-- BIG SOS EMERGENCY ACTION BAR -->
-        <div class="bg-gradient-to-r from-rose-950/40 via-[#181122] to-[#12192a] border border-rose-900/50 rounded-2xl p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
-          <div class="flex items-center gap-4 text-center md:text-left">
-            <button onclick="triggerSosCountdown()" class="pulse-emergency w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-tr from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-black text-2xl tracking-wider shadow-2xl shadow-rose-900/80 flex items-center justify-center transition active:scale-95 shrink-0 border-4 border-rose-300/20">
+        <div class="rk-panel rk-sos-panel bg-gradient-to-r from-rose-950/40 via-[#181122] to-[#12192a] border border-rose-900/50 rounded-2xl p-6 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="rk-sos-intro flex items-center gap-4 text-center md:text-left">
+            <button type="button" aria-label="Start SOS countdown" onclick="triggerSosCountdown()" class="rk-home-sos-button pulse-emergency w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-tr from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-black text-2xl tracking-wider shadow-2xl shadow-rose-900/80 flex items-center justify-center transition active:scale-95 shrink-0 border-4 border-rose-300/20">
               SOS
             </button>
             <div>
-              <h3 class="text-xl font-bold text-white">Emergency Panic Dispatch</h3>
+              <h3 class="text-xl font-bold text-white">SOS countdown & call option</h3>
               <p class="text-sm text-slate-300 max-w-lg mt-0.5">
                 The SOS countdown records an alert event and can open your phone dialer. This website does not send SMS or notify emergency services.
               </p>
             </div>
           </div>
-          <div class="flex flex-wrap gap-2 justify-center">
+          <div class="rk-helplines flex flex-wrap gap-2 justify-center">
             <a href="tel:112" class="px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 flex items-center gap-2">
               <i data-lucide="phone-call" class="w-4 h-4 text-rose-400"></i> Police 112
             </a>
@@ -287,8 +529,8 @@
         </div>
 
         <!-- QUICK ACCESS MODULE GRID -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div onclick="switchTab('map')" class="group cursor-pointer bg-[#0e1628] hover:bg-[#131e36] border border-slate-800 hover:border-cyan-500/50 p-5 rounded-2xl transition duration-200 shadow-lg">
+        <div class="rk-feature-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button type="button" onclick="switchTab('map')" class="rk-feature-card group cursor-pointer bg-[#0e1628] hover:bg-[#131e36] border border-slate-800 hover:border-cyan-500/50 p-5 rounded-2xl transition duration-200 shadow-lg">
             <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
               <i data-lucide="map" class="w-5 h-5"></i>
             </div>
@@ -296,19 +538,19 @@
             <p class="text-xs text-slate-400 leading-relaxed">
               Explore documented incident density, police beats, and safe zones across Mysuru & Bengaluru.
             </p>
-          </div>
+          </button>
 
-          <div onclick="switchTab('routes')" class="group cursor-pointer bg-[#0e1628] hover:bg-[#131e36] border border-slate-800 hover:border-emerald-500/50 p-5 rounded-2xl transition duration-200 shadow-lg">
+          <button type="button" onclick="switchTab('routes')" class="rk-feature-card group cursor-pointer bg-[#0e1628] hover:bg-[#131e36] border border-slate-800 hover:border-emerald-500/50 p-5 rounded-2xl transition duration-200 shadow-lg">
             <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
               <i data-lucide="navigation" class="w-5 h-5"></i>
             </div>
             <h4 class="text-white font-bold text-base mb-1">Safer Route Planner</h4>
             <p class="text-xs text-slate-400 leading-relaxed">
-              Compare fastest routes vs well-lit, police-patrolled transit corridors.
+              Compare route geometry and estimated area reference scores.
             </p>
-          </div>
+          </button>
 
-          <div onclick="switchTab('fraud')" class="group cursor-pointer bg-[#0e1628] hover:bg-[#131e36] border border-slate-800 hover:border-amber-500/50 p-5 rounded-2xl transition duration-200 shadow-lg">
+          <button type="button" onclick="switchTab('fraud')" class="rk-feature-card group cursor-pointer bg-[#0e1628] hover:bg-[#131e36] border border-slate-800 hover:border-amber-500/50 p-5 rounded-2xl transition duration-200 shadow-lg">
             <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
               <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
@@ -316,9 +558,9 @@
             <p class="text-xs text-slate-400 leading-relaxed">
               Scan suspicious SMS messages, phishing links, and fake utility cutoff notices.
             </p>
-          </div>
+          </button>
 
-          <div onclick="switchTab('advisor')" class="group cursor-pointer bg-[#0e1628] hover:bg-[#131e36] border border-slate-800 hover:border-purple-500/50 p-5 rounded-2xl transition duration-200 shadow-lg">
+          <button type="button" onclick="switchTab('advisor')" class="rk-feature-card group cursor-pointer bg-[#0e1628] hover:bg-[#131e36] border border-slate-800 hover:border-purple-500/50 p-5 rounded-2xl transition duration-200 shadow-lg">
             <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400 flex items-center justify-center mb-4 group-hover:scale-110 transition">
               <i data-lucide="bot" class="w-5 h-5"></i>
             </div>
@@ -326,23 +568,23 @@
             <p class="text-xs text-slate-400 leading-relaxed">
               Ask safety questions regarding night travel, landmark security, or scam advice.
             </p>
-          </div>
+          </button>
         </div>
 
       </section>
 
       <!-- ================= SCREEN 2: CRIME & SAFETY MAP ================= -->
-      <section id="screen-map" class="screen-view hidden space-y-4">
+      <section id="screen-map" class="rk-screen screen-view hidden space-y-4" aria-hidden="true">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="map-page-title" class="text-2xl font-extrabold text-white flex items-center gap-2">
               <i data-lucide="map" class="w-6 h-6 text-cyan-400"></i> Mysuru Safety & Crime Map
             </h2>
-            <p id="map-page-subtitle" class="text-xs text-slate-400">OpenStreetMap with documented incident density, police beats & hospital grids</p>
+            <p id="map-page-subtitle" class="text-xs text-slate-400">Project reference overlays with public map tiles. Details are not live or an emergency service.</p>
           </div>
           
           <!-- CITY & AREA SELECTOR CONTROLS -->
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="rk-map-selector-row flex flex-wrap items-center gap-2">
             <!-- CITY SELECTOR IN MAP -->
             <div class="flex items-center bg-[#131e36] p-1 rounded-xl border border-slate-700 text-xs">
               <span class="text-slate-400 font-semibold px-2">City:</span>
@@ -355,8 +597,8 @@
             </div>
 
             <!-- AREA SELECTOR DROPDOWN -->
-            <div class="flex items-center gap-1.5">
-              <label class="text-xs text-slate-400">Area:</label>
+            <div class="rk-area-picker flex items-center gap-1.5">
+              <label for="area-select" class="text-xs text-slate-400">Area:</label>
               <select id="area-select" onchange="jumpToSelectedArea(this.value)" class="bg-[#111b30] border border-slate-700 text-xs text-white rounded-xl px-3 py-2 outline-none focus:border-cyan-400">
                 <!-- Dynamically populated based on active city -->
               </select>
@@ -365,9 +607,9 @@
         </div>
 
         <!-- MAP CONTROLS: TILES & LAYERS (ZERO API KEY REQUIRED) -->
-        <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="rk-map-control-row flex flex-wrap items-center justify-between gap-3 text-xs">
           <!-- LAYERS -->
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="rk-layer-controls flex flex-wrap items-center gap-2">
             <span class="text-slate-400 font-semibold mr-1">Layers:</span>
             <button onclick="toggleLayer('clusters')" id="btn-layer-clusters" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-rose-500"></span> Crime Risk Zones
@@ -384,7 +626,7 @@
           </div>
 
           <!-- FREE BASEMAP SELECTOR (100% ZERO API KEY) -->
-          <div class="flex items-center gap-1 bg-[#10192e] p-1 rounded-xl border border-slate-800">
+          <div class="rk-basemap flex items-center gap-1 bg-[#10192e] p-1 rounded-xl border border-slate-800">
             <span class="text-[11px] text-slate-400 font-semibold px-2">Basemap:</span>
             <button onclick="setMapTileStyle('dark')" id="btn-tile-dark" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500 text-slate-950 transition border border-cyan-400">
               🌙 Tactical Dark
@@ -399,8 +641,8 @@
         </div>
 
         <!-- MAP CONTAINER & DETAILS SIDEBAR -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div class="lg:col-span-2 h-[520px] rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative">
+        <div class="rk-map-grid grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="rk-map-frame lg:col-span-2 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl relative">
             <div id="leaflet-map" class="w-full h-full z-10"></div>
           </div>
 
@@ -418,30 +660,31 @@
                 Iconic Amba Vilas Palace, KR Circle, and heritage pedestrian precincts. Continuous 24/7 Karnataka State Police presence.
               </p>
 
+              <p class="rk-data-note mb-3">Area and facility details are curated project references, not live monitoring.</p>
               <div class="space-y-2.5 text-xs">
-                <div class="bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
+                <div class="rk-detail-row bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
                   <span class="text-slate-400">Safety Index Score</span>
                   <span id="detail-score" class="font-extrabold text-emerald-400 text-sm">88 / 100</span>
                 </div>
-                <div class="bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
+                <div class="rk-detail-row bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
                   <span class="text-slate-400">Nearest Police Station</span>
                   <div class="text-right">
                     <span id="detail-police" class="font-semibold text-slate-200">Devaraja Police</span>
                     <span id="detail-police-dist" class="text-[10px] text-cyan-300 font-bold ml-1">(0.42 km)</span>
                   </div>
                 </div>
-                <div class="bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
+                <div class="rk-detail-row bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
                   <span class="text-slate-400">Nearest 24/7 Hospital</span>
                   <div class="text-right">
                     <span id="detail-hospital" class="font-semibold text-slate-200">K.R. Hospital</span>
                     <span id="detail-hospital-dist" class="text-[10px] text-emerald-300 font-bold ml-1">(0.78 km)</span>
                   </div>
                 </div>
-                <div class="bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
+                <div class="rk-detail-row bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
                   <span class="text-slate-400">Street Illumination</span>
                   <span id="detail-lighting" class="font-semibold text-slate-200">98% High Intensity Heritage LED</span>
                 </div>
-                <div class="bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
+                <div class="rk-detail-row bg-[#162238] p-2.5 rounded-xl flex justify-between items-center">
                   <span class="text-slate-400">CCTV Surveillance</span>
                   <span id="detail-cctv" class="font-semibold text-cyan-400">City Police Grid (94%)</span>
                 </div>
@@ -469,30 +712,30 @@
       </section>
 
       <!-- ================= SCREEN 3: SAFER ROUTES ================= -->
-      <section id="screen-routes" class="screen-view hidden space-y-6">
+      <section id="screen-routes" class="rk-screen screen-view hidden space-y-6" aria-hidden="true">
         <div>
           <h2 id="routes-page-title" class="text-2xl font-extrabold text-white flex items-center gap-2">
             <i data-lucide="navigation" class="w-6 h-6 text-emerald-400"></i> Safer Route Comparison Engine
           </h2>
-          <p class="text-xs text-slate-400">Calculates safer paths avoiding dimly lit stretches, isolated hairpins, and late-night bottleneck zones</p>
+          <p class="rk-data-note">Route geometry may use public OSRM data. Risk scores come from static endpoint reference values; lighting, CCTV, incidents, transit service and current street conditions are not verified.</p>
         </div>
 
         <!-- ROUTE SELECTOR -->
-        <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-5 shadow-xl grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div class="rk-panel bg-[#0f172a] border border-slate-800 rounded-2xl p-5 shadow-xl grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <div>
-            <label class="text-xs font-semibold text-slate-300 block mb-1">Starting Origin</label>
+            <label for="route-origin" class="text-xs font-semibold text-slate-300 block mb-1">Starting Origin</label>
             <select id="route-origin" onchange="calculateRoutes()" class="w-full bg-[#162238] border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
               <!-- Dynamically populated with 50+ locations -->
             </select>
           </div>
           <div>
-            <label class="text-xs font-semibold text-slate-300 block mb-1">Destination Target</label>
+            <label for="route-dest" class="text-xs font-semibold text-slate-300 block mb-1">Destination Target</label>
             <select id="route-dest" onchange="calculateRoutes()" class="w-full bg-[#162238] border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
               <!-- Dynamically populated with 50+ locations -->
             </select>
           </div>
           <button onclick="calculateRoutes()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-5 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-950/40">
-            <i data-lucide="navigation-2" class="w-4 h-4"></i> Recalculate Safe Options
+            <i data-lucide="navigation-2" class="w-4 h-4"></i> Compare Route Options
           </button>
         </div>
 
@@ -503,28 +746,28 @@
       </section>
 
       <!-- ================= SCREEN 4: DIGITAL FRAUD SHIELD ================= -->
-      <section id="screen-fraud" class="screen-view hidden space-y-6">
+      <section id="screen-fraud" class="rk-screen screen-view hidden space-y-6" aria-hidden="true">
         <div>
           <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
             <i data-lucide="shield-check" class="w-6 h-6 text-cyan-400"></i> Digital Fraud & Cyber Threat Shield
           </h2>
-          <p class="text-xs text-slate-400">Calibrated on CERT-In mobile threat bulletins, FTC patterns & Indian banking phishing datasets</p>
+          <p class="text-xs text-slate-400">Rule-based pattern check for common scam signals. It is not a verified threat database and can miss or misclassify messages.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           <!-- SCAN INPUT CARD -->
-          <div class="lg:col-span-2 bg-[#0f172a] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div class="rk-panel lg:col-span-2 bg-[#0f172a] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
             
             <!-- SCANNER TABS -->
-            <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
-              <button onclick="setFraudScanType('SMS')" id="btn-fraud-sms" class="fraud-tab active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+            <div class="rk-fraud-tabs flex items-center gap-2 border-b border-slate-800 pb-3" role="tablist" aria-label="Fraud scan type">
+              <button type="button" role="tab" aria-selected="true" onclick="setFraudScanType('SMS')" id="btn-fraud-sms" class="fraud-tab active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
                 SMS Message Scanner
               </button>
-              <button onclick="setFraudScanType('URL')" id="btn-fraud-url" class="fraud-tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200">
+              <button type="button" role="tab" aria-selected="false" onclick="setFraudScanType('URL')" id="btn-fraud-url" class="fraud-tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200">
                 Phishing Link / URL Check
               </button>
-              <button onclick="setFraudScanType('CALLER')" id="btn-fraud-caller" class="fraud-tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200">
+              <button type="button" role="tab" aria-selected="false" onclick="setFraudScanType('CALLER')" id="btn-fraud-caller" class="fraud-tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200">
                 Call Bomber & Scam Caller Check
               </button>
             </div>
@@ -549,15 +792,15 @@
             </div>
 
             <div>
-              <label id="fraud-input-label" class="text-xs font-semibold text-slate-300 block mb-1.5">Paste Message, SMS, Link, or Call Bomber Alert to Inspect:</label>
+              <label for="fraud-input" id="fraud-input-label" class="text-xs font-semibold text-slate-300 block mb-1.5">Paste Message, SMS, Link, or Call Bomber Alert to Inspect:</label>
               <textarea id="fraud-input" rows="5" placeholder="Paste the SMS, website link, phone number, or call bomber notification here (e.g., 'URGENT: Your BESCOM power will be disconnected tonight...', or 'Receiving 50 OTPs per minute from Swiggy/Flipkart', or http://sbi-kyc-update.top)..." class="w-full bg-[#080d1a] border border-slate-700 rounded-xl p-3.5 text-xs text-slate-100 placeholder-slate-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 outline-none leading-relaxed font-mono"></textarea>
             </div>
 
-            <div class="flex items-center justify-between pt-2">
+            <div class="rk-fraud-actions flex items-center justify-between pt-2 gap-3">
               <span class="text-[11px] text-slate-400 flex items-center gap-1">
                 <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i> Rule-based scan; submitted text is not retained
               </span>
-              <button onclick="analyzeFraudInput()" class="bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-cyan-950/40 transition active:scale-95">
+              <button type="button" onclick="analyzeFraudInput()" class="bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg shadow-cyan-950/40 transition active:scale-95">
                 <i data-lucide="search" class="w-4 h-4"></i> Scan For Threat Signals
               </button>
             </div>
@@ -565,7 +808,7 @@
           </div>
 
           <!-- VERDICT / RESULTS CARD -->
-          <div id="fraud-result-card" class="bg-[#0f172a] border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+          <div id="fraud-result-card" aria-live="polite" class="rk-panel bg-[#0f172a] border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Heuristic Risk Verdict</span>
               
@@ -617,24 +860,24 @@
       </section>
 
       <!-- ================= SCREEN 5: EMERGENCY SOS & CONTACTS ================= -->
-      <section id="screen-contacts" class="screen-view hidden space-y-6">
+      <section id="screen-contacts" class="rk-screen screen-view hidden space-y-6" aria-hidden="true">
         <div>
           <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
             <i data-lucide="users" class="w-6 h-6 text-rose-500"></i> Emergency SOS & Guardians Hub
           </h2>
-          <p class="text-xs text-slate-400">Manage designated emergency contacts and trigger instant distress broadcasts with GPS coordinates</p>
+          <p class="text-xs text-slate-400">Manage saved contacts and review recorded alert events. SOS does not send messages or GPS coordinates; calling opens your phone dialer.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           <!-- EMERGENCY CONTACTS LIST -->
-          <div class="lg:col-span-2 bg-[#0f172a] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+          <div class="rk-panel lg:col-span-2 bg-[#0f172a] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+            <div class="rk-contact-heading flex items-center justify-between border-b border-slate-800 pb-4">
               <div>
                 <h3 class="text-lg font-bold text-white">Designated Emergency Contacts</h3>
                 <span class="text-xs text-slate-400">Synced to your private account</span>
               </div>
-              <button onclick="showAddContactModal()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition">
+              <button type="button" onclick="showAddContactModal(this)" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition">
                 <i data-lucide="user-plus" class="w-4 h-4"></i> Add Contact
               </button>
             </div>
@@ -655,13 +898,13 @@
           </div>
 
           <!-- KARNATAKA VERIFIED HELPLINES DIRECTORY -->
-          <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+          <div class="rk-panel bg-[#0f172a] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
-              <i data-lucide="phone-call" class="w-5 h-5 text-cyan-400"></i> Verified Karnataka Helplines
+              <i data-lucide="phone-call" class="w-5 h-5 text-cyan-400"></i> Emergency numbers
             </h3>
             
             <div class="space-y-3 text-xs">
-              <div class="bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
+              <div class="rk-helpline bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
                 <div>
                   <h4 class="font-bold text-white">Namma 112 Unified Emergency</h4>
                   <span class="text-slate-400 text-[11px]">Police, Fire & Medical Response</span>
@@ -669,7 +912,7 @@
                 <a href="tel:112" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">112</a>
               </div>
 
-              <div class="bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
+              <div class="rk-helpline bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
                 <div>
                   <h4 class="font-bold text-white">Arogya Kavacha Ambulance</h4>
                   <span class="text-slate-400 text-[11px]">24/7 Karnataka Emergency Medical</span>
@@ -677,7 +920,7 @@
                 <a href="tel:108" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">108</a>
               </div>
 
-              <div class="bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
+              <div class="rk-helpline bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
                 <div>
                   <h4 class="font-bold text-white">Women Distress Helpline</h4>
                   <span class="text-slate-400 text-[11px]">Karnataka Police Women Safety Cell</span>
@@ -685,7 +928,7 @@
                 <a href="tel:1091" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold">1091</a>
               </div>
 
-              <div class="bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
+              <div class="rk-helpline bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
                 <div>
                   <h4 class="font-bold text-white">National Cyber Fraud Cell</h4>
                   <span class="text-slate-400 text-[11px]">Golden hour financial recovery</span>
@@ -693,7 +936,7 @@
                 <a href="tel:1930" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold">1930</a>
               </div>
 
-              <div class="bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
+              <div class="rk-helpline bg-[#131e36] p-3 rounded-xl border border-slate-700/60 flex items-center justify-between">
                 <div>
                   <h4 class="font-bold text-white">Bengaluru City Police Control</h4>
                   <span class="text-slate-400 text-[11px]">BACP Command Center</span>
@@ -704,7 +947,7 @@
           </div>
 
         </div>
-        <div class="bg-[#0f172a] border border-slate-800 rounded-2xl p-5 shadow-xl">
+        <div class="rk-panel bg-[#0f172a] border border-slate-800 rounded-2xl p-5 shadow-xl">
           <h3 class="text-lg font-bold text-white mb-2">Alert History</h3>
           <p id="alerts-status" role="status" class="text-xs text-amber-300 mb-2"></p>
           <div id="alert-history-list" class="space-y-2 text-xs text-slate-300">Sign in to view alert activity.</div>
@@ -712,18 +955,18 @@
       </section>
 
       <!-- ================= SCREEN 6: RAKSHAK AI ADVISOR ================= -->
-      <section id="screen-advisor" class="screen-view hidden space-y-6">
+      <section id="screen-advisor" class="rk-screen screen-view hidden space-y-6" aria-hidden="true">
         <div>
           <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
             <i data-lucide="bot" class="w-6 h-6 text-purple-400"></i> Rakshak AI Safety Advisor
           </h2>
-          <p class="text-xs text-slate-400">Specialized AI assistant for Mysuru & Bengaluru commuter safety, nighttime route guidance & fraud verification</p>
+          <p class="text-xs text-slate-400">General information only. Confirm urgent or current safety details with official sources; this assistant is not an emergency service.</p>
         </div>
 
-        <div class="bg-[#0f172a] border border-slate-800 rounded-2xl h-[560px] flex flex-col shadow-2xl overflow-hidden">
+        <div id="chat-panel" class="rk-panel rk-chat-panel bg-[#0f172a] border border-slate-800 rounded-2xl h-[560px] flex flex-col shadow-2xl overflow-hidden">
           
           <!-- CHAT LOG -->
-          <div id="chat-messages" class="flex-1 p-5 overflow-y-auto space-y-4">
+          <div id="chat-messages" aria-live="polite" class="flex-1 p-5 overflow-y-auto space-y-4">
             <!-- Initial AI message -->
             <div class="flex items-start gap-3">
               <div class="w-8 h-8 rounded-xl bg-purple-600/20 border border-purple-500/40 text-purple-400 flex items-center justify-center shrink-0">
@@ -759,9 +1002,9 @@
           </div>
 
           <!-- CHAT INPUT BAR -->
-          <div class="p-4 bg-[#0c1424] border-t border-slate-800 flex items-center gap-3">
-            <input id="chat-input" onkeydown="if(event.key === 'Enter') sendChatMessage()" type="text" placeholder="Ask about safety in Mysuru or Bengaluru, emergency advice, or scam verification..." class="flex-1 bg-[#162238] border border-slate-700 text-xs text-white rounded-xl px-4 py-3 outline-none focus:border-purple-400 placeholder-slate-500" />
-            <button onclick="sendChatMessage()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold p-3 rounded-xl transition active:scale-95 shadow-lg shadow-purple-950/40">
+          <div class="rk-chat-composer p-4 bg-[#0c1424] border-t border-slate-800 flex items-center gap-3">
+            <input id="chat-input" aria-label="Message Rakshak AI" onkeydown="if(event.key === 'Enter') sendChatMessage()" type="text" placeholder="Ask about safety or scam signs..." class="flex-1 bg-[#162238] border border-slate-700 text-xs text-white rounded-xl px-4 py-3 outline-none focus:border-purple-400 placeholder-slate-500" />
+            <button type="button" aria-label="Send message" onclick="sendChatMessage()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold p-3 rounded-xl transition active:scale-95 shadow-lg shadow-purple-950/40">
               <i data-lucide="send" class="w-4 h-4"></i>
             </button>
           </div>
@@ -771,7 +1014,7 @@
     </main>
 
     <!-- MOBILE BOTTOM NAVIGATION BAR -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0c1424]/95 backdrop-blur-md border-t border-slate-800 px-3 py-2 flex items-center justify-around">
+    <nav aria-label="Mobile navigation" class="rk-mobile-dock md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0c1424]/95 backdrop-blur-md border-t border-slate-800 px-3 py-2 flex items-center justify-around">
       <button onclick="switchTab('home')" class="mobile-nav-btn active flex flex-col items-center text-[10px] text-cyan-400 font-bold" data-tab="home">
         <i data-lucide="home" class="w-5 h-5 mb-0.5"></i> Home
       </button>
@@ -784,21 +1027,22 @@
       <button onclick="switchTab('fraud')" class="mobile-nav-btn flex flex-col items-center text-[10px] text-slate-400 font-medium" data-tab="fraud">
         <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i> Fraud
       </button>
-      <button onclick="switchTab('contacts')" class="mobile-nav-btn flex flex-col items-center text-[10px] text-slate-400 font-medium" data-tab="contacts">
-        <i data-lucide="users" class="w-5 h-5 mb-0.5"></i> SOS
+      <button type="button" class="mobile-nav-btn" aria-label="More destinations" aria-expanded="false" aria-controls="mobile-more-menu" onclick="toggleMoreMenu()">
+        <i data-lucide="ellipsis" class="w-5 h-5 mb-0.5"></i> More
       </button>
-      <button onclick="switchTab('advisor')" class="mobile-nav-btn flex flex-col items-center text-[10px] text-slate-400 font-medium" data-tab="advisor">
-        <i data-lucide="bot" class="w-5 h-5 mb-0.5"></i> AI
-      </button>
+    </nav>
+    <div id="mobile-more-menu" class="rk-more-menu hidden" role="menu" aria-label="More destinations">
+      <button type="button" role="menuitem" onclick="switchTab('contacts')"><i data-lucide="users" class="w-5 h-5"></i> SOS Contacts & History</button>
+      <button type="button" role="menuitem" onclick="switchTab('advisor')"><i data-lucide="bot" class="w-5 h-5"></i> Rakshak AI Advisor</button>
     </div>
 
     <!-- SOS COUNTDOWN MODAL OVERLAY -->
-    <div id="sos-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
-      <div class="bg-gradient-to-b from-[#1c0d18] to-[#0f172a] border border-rose-500/50 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative">
+    <div id="sos-modal" class="rk-modal-backdrop fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="sos-modal-title" class="rk-dialog bg-gradient-to-b from-[#1c0d18] to-[#0f172a] border border-rose-500/50 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative">
         <div class="w-24 h-24 mx-auto rounded-full bg-rose-600/20 border-2 border-rose-500 flex items-center justify-center mb-4 pulse-emergency">
           <span id="sos-counter" class="text-5xl font-black text-rose-500">5</span>
         </div>
-        <h3 class="text-2xl font-black text-white mb-1">EMERGENCY SOS TRIGGERED</h3>
+        <h3 id="sos-modal-title" class="text-2xl font-black text-white mb-1">SOS countdown</h3>
         <p id="sos-modal-desc" class="text-xs text-rose-200/80 mb-6">
           The countdown records an alert event. It does not send SMS or contact emergency services. You can cancel or open the phone dialer.
         </p>
@@ -814,30 +1058,32 @@
     </div>
 
     <!-- ADD CONTACT MODAL -->
-    <div id="contact-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-      <div class="bg-[#0f172a] border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
-        <h3 class="text-base font-bold text-white flex items-center gap-2">
-          <i data-lucide="user-plus" class="w-4 h-4 text-cyan-400"></i> Add Emergency Contact
+    <div id="contact-modal" class="rk-modal-backdrop fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="contact-modal-title" class="rk-dialog bg-[#0f172a] border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+        <h3 id="contact-modal-title" class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="user-plus" class="w-4 h-4 text-cyan-400"></i><span id="contact-modal-heading">Add Emergency Contact</span>
         </h3>
-        <div class="space-y-3 text-xs">
-          <div>
-            <label class="block text-slate-400 mb-1">Full Name</label>
-            <input id="input-contact-name" type="text" placeholder="e.g. Ramesh Kumar" class="w-full bg-[#162238] border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-cyan-400" />
+        <form id="contact-form" onsubmit="saveContact(event)" class="space-y-4">
+          <div class="space-y-3 text-xs">
+            <div>
+              <label for="input-contact-name" class="block text-slate-400 mb-1">Full Name</label>
+              <input id="input-contact-name" type="text" autocomplete="name" required maxlength="100" placeholder="e.g. Ramesh Kumar" class="w-full bg-[#162238] border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label for="input-contact-phone" class="block text-slate-400 mb-1">Phone Number</label>
+              <input id="input-contact-phone" type="tel" autocomplete="tel" required maxlength="40" placeholder="+91 9876543210" class="w-full bg-[#162238] border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label for="input-contact-rel" class="block text-slate-400 mb-1">Relationship</label>
+              <input id="input-contact-rel" type="text" autocomplete="off" placeholder="e.g. Parent, Sibling, Friend" class="w-full bg-[#162238] border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-cyan-400" />
+            </div>
           </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Phone Number</label>
-            <input id="input-contact-phone" type="tel" placeholder="+91 9876543210" class="w-full bg-[#162238] border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-cyan-400" />
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="closeAddContactModal()" class="flex-1 bg-slate-800 text-slate-300 font-semibold py-2 rounded-xl text-xs border border-slate-700">Cancel</button>
+            <button id="contact-modal-submit" type="submit" class="flex-1 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold py-2 rounded-xl text-xs">Save Contact</button>
           </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Relationship</label>
-            <input id="input-contact-rel" type="text" placeholder="e.g. Parent, Sibling, Friend" class="w-full bg-[#162238] border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-cyan-400" />
-          </div>
-        </div>
-        <div class="flex gap-2 pt-2">
-          <button onclick="closeAddContactModal()" class="flex-1 bg-slate-800 text-slate-300 font-semibold py-2 rounded-xl text-xs border border-slate-700">Cancel</button>
-          <button onclick="saveNewContact()" class="flex-1 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold py-2 rounded-xl text-xs">Save Contact</button>
-        </div>
-        <p id="contact-form-status" role="status" class="text-xs text-amber-300"></p>
+          <p id="contact-form-status" role="status" class="text-xs text-amber-300"></p>
+        </form>
       </div>
     </div>
 
@@ -3032,11 +3278,12 @@
         // 1. Update Header Buttons
         document.querySelectorAll('.city-btn').forEach(b => {
           b.className = "city-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition";
+          b.setAttribute('aria-pressed', 'false');
         });
         const headerBtn = document.getElementById(`header-btn-${cityKey}`);
         const mapBtn = document.getElementById(`map-btn-${cityKey}`);
-        if (headerBtn) headerBtn.className = "city-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition";
-        if (mapBtn) mapBtn.className = "city-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition";
+        if (headerBtn) { headerBtn.className = "city-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition"; headerBtn.setAttribute('aria-pressed', 'true'); }
+        if (mapBtn) { mapBtn.className = "city-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition"; mapBtn.setAttribute('aria-pressed', 'true'); }
 
         // 2. Update Header City Label
         document.getElementById('header-city-label').innerHTML = `
@@ -3051,6 +3298,7 @@
         document.getElementById('home-zone-lighting').innerText = config.homeZone.lighting;
         document.getElementById('home-zone-hospital').innerText = config.homeZone.hospital;
         document.getElementById('home-zone-cctv').innerText = config.homeZone.cctv;
+        document.getElementById('home-safety-score').setAttribute('aria-label', `Project reference score ${config.homeZone.score} out of 100; not a live safety rating`);
 
         document.getElementById('home-proximity-tag').innerText = config.homeProximity.tag;
         document.getElementById('home-proximity-title').innerText = config.homeProximity.title;
@@ -3061,7 +3309,7 @@
         document.getElementById('map-page-title').innerHTML = `
           <i data-lucide="map" class="w-6 h-6 text-cyan-400"></i> ${config.name} Safety & Crime Map
         `;
-        document.getElementById('map-page-subtitle').innerText = `OpenStreetMap with 50+ monitored accessible zones in ${config.name}, police beats & hospital grids`;
+        document.getElementById('map-page-subtitle').innerText = `Public map tiles with project reference areas and facility markers for ${config.name}. Information is not live.`;
 
         populateAreaSelect();
 
@@ -3286,13 +3534,13 @@
             <!-- OPTION 1: SAFER RECOMMENDED -->
             <div class="bg-gradient-to-b from-[#10222a] to-[#0d1624] border-2 border-emerald-500/60 rounded-2xl p-5 shadow-xl relative flex flex-col justify-between">
               <div class="absolute -top-3 right-4 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-slate-950 flex items-center gap-1">
-                <span>Recommended Safe Choice</span>
+                <span>Lower reference score</span>
                 ${isRoadVerified ? '<span class="w-1.5 h-1.5 rounded-full bg-slate-950"></span>' : ''}
               </div>
               <div>
                 <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1">
                   <i data-lucide="shield-check" class="w-4 h-4"></i>
-                  <span>Lit Arterial Corridor (Road-Snapped)</span>
+                  <span>Route alternative</span>
                 </div>
                 <h3 class="text-xl font-extrabold text-white mb-2">${origin.name} → ${dest.name}</h3>
                 
@@ -3300,18 +3548,18 @@
                   <span class="text-3xl font-black text-white">${etaS} <span class="text-xs font-semibold text-slate-400">min</span></span>
                   <span class="text-xs font-semibold text-slate-400">• ${distS} km (${isRoadVerified ? 'actual streets' : 'calculating road...'})</span>
                   <span class="ml-auto text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">
-                    Risk: ${saferRiskScore}% (Low)
+                    Reference index: ${saferRiskScore}%
                   </span>
                 </div>
 
                 <div class="space-y-2 text-xs text-slate-300 mt-4">
                   <div class="flex items-start gap-2">
                     <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
-                    <span>Follows illuminated arterial avenues with 95%+ high-intensity LED lighting</span>
+                    <span>Route geometry is provided by OSRM or estimated from area coordinates</span>
                   </div>
                   <div class="flex items-start gap-2">
                     <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
-                    <span>Direct coverage by Safe City automated AI cameras & active police beats</span>
+                    <span>Index is derived from the selected areas' stored reference scores</span>
                   </div>
                   <div class="flex items-start gap-2">
                     <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5"></i>
@@ -3321,9 +3569,9 @@
               </div>
 
               <div class="mt-5 pt-3 border-t border-slate-800">
-                <span class="text-[11px] text-slate-400 block mb-2">Tradeoff: ~${Math.max(1, etaS - etaF)} min longer, avoids dark alleys & unlit cross-streets</span>
+                <span class="text-[11px] text-slate-400 block mb-2">Estimated difference: ~${Math.max(1, etaS - etaF)} min</span>
                 <button onclick="previewRoute('safer')" class="w-full bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 font-semibold py-2 rounded-xl text-xs border border-emerald-500/40 flex items-center justify-center gap-1.5 transition">
-                  <i data-lucide="map" class="w-3.5 h-3.5"></i> Inspect Safe Road on Map (${distS} km)
+                  <i data-lucide="map" class="w-3.5 h-3.5"></i> Inspect Route on Map (${distS} km)
                 </button>
               </div>
             </div>
@@ -3333,7 +3581,7 @@
               <div>
                 <div class="flex items-center gap-2 text-slate-400 font-semibold text-xs mb-1">
                   <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
-                  <span>Direct Cut-Through Street Path</span>
+                  <span>Shortest route alternative</span>
                 </div>
                 <h3 class="text-xl font-bold text-white mb-2">Direct Street Cut-Through</h3>
                 
@@ -3341,18 +3589,18 @@
                   <span class="text-3xl font-black text-white">${etaF} <span class="text-xs font-semibold text-slate-400">min</span></span>
                   <span class="text-xs font-semibold text-slate-400">• ${distF} km (shortest)</span>
                   <span class="ml-auto text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/30">
-                    Risk: ${fastestRiskScore}% (Elevated)
+                    Reference index: ${fastestRiskScore}%
                   </span>
                 </div>
 
                 <div class="space-y-2 text-xs text-slate-300 mt-4">
                   <div class="flex items-start gap-2 text-amber-300">
                     <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5"></i>
-                    <span>Cuts through secondary cross-streets with irregular street illumination</span>
+                    <span>Shorter distance estimate; current road and street conditions are not checked</span>
                   </div>
                   <div class="flex items-start gap-2 text-rose-300">
                     <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5"></i>
-                    <span>Sparse CCTV coverage along inner residential connecting lanes</span>
+                    <span>Compare route geometry and area reference scores before traveling</span>
                   </div>
                   <div class="flex items-start gap-2 text-slate-400">
                     <i data-lucide="info" class="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5"></i>
@@ -3362,7 +3610,7 @@
               </div>
 
               <div class="mt-5 pt-3 border-t border-slate-800">
-                <span class="text-[11px] text-slate-400 block mb-2">Tradeoff: Fastest by ~${Math.max(1, etaS - etaF)} min, but passes through unmonitored night blindspots</span>
+                <span class="text-[11px] text-slate-400 block mb-2">Distance and time are estimates; local conditions are unverified</span>
                 <button onclick="previewRoute('fastest')" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-2 rounded-xl text-xs border border-slate-700 flex items-center justify-center gap-1.5 transition">
                   <i data-lucide="navigation" class="w-3.5 h-3.5"></i> Inspect Fastest Street Route (${distF} km)
                 </button>
@@ -3374,7 +3622,7 @@
               <div>
                 <div class="flex items-center gap-2 text-slate-400 font-semibold text-xs mb-1">
                   <i data-lucide="bus" class="w-4 h-4 text-cyan-400"></i>
-                  <span>Public Transit Route</span>
+                  <span>Illustrative transit estimate</span>
                 </div>
                 <h3 class="text-xl font-bold text-white mb-2">${currentCity === 'bengaluru' ? 'Namma Metro & BMTC' : 'KSRTC City Bus Transit'}</h3>
                 
@@ -3382,7 +3630,7 @@
                   <span class="text-3xl font-black text-white">${etaT} <span class="text-xs font-semibold text-slate-400">min</span></span>
                   <span class="text-xs font-semibold text-slate-400">• ${distT} km</span>
                   <span class="ml-auto text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-500/30">
-                    Risk: ${transitRiskScore}% (Transit)
+                    Reference index: ${transitRiskScore}%
                   </span>
                 </div>
 
@@ -3456,37 +3704,92 @@
 
       // ================= TAB NAVIGATION =================
       function switchTab(tabId) {
-        document.querySelectorAll('.screen-view').forEach(el => el.classList.add('hidden'));
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-          btn.className = "nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1.5";
-        });
-
         const targetScreen = document.getElementById(`screen-${tabId}`);
-        const targetBtn = document.getElementById(`nav-${tabId}`);
-
-        if (targetScreen) targetScreen.classList.remove('hidden');
-        if (targetBtn) {
-          targetBtn.className = "nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 transition flex items-center gap-1.5";
+        if (!targetScreen) return;
+        const moreMenu = document.getElementById('mobile-more-menu');
+        const focusWasInMoreMenu = moreMenu?.contains(document.activeElement);
+        document.querySelectorAll('.screen-view').forEach(el => {
+          const active = el === targetScreen;
+          el.classList.toggle('hidden', !active);
+          el.setAttribute('aria-hidden', String(!active));
+        });
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          const active = btn.dataset.tab === tabId;
+          btn.classList.toggle('is-active', active);
+          if (active) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
+        });
+        const moreButton = document.querySelector('.rk-mobile-dock button[aria-controls="mobile-more-menu"]');
+        closeMoreMenu(false);
+        if (moreButton) {
+          const moreActive = ['contacts', 'advisor'].includes(tabId);
+          moreButton.classList.toggle('is-active', moreActive);
+          if (moreActive) moreButton.setAttribute('aria-current', 'page');
+          else moreButton.removeAttribute('aria-current');
+        }
+        if (focusWasInMoreMenu) {
+          targetScreen.setAttribute('tabindex', '-1');
+          targetScreen.focus({ preventScroll: true });
         }
 
         if (tabId === 'map') {
-          setTimeout(() => {
-            if (!map) {
-              initLeafletMap();
-            } else {
-              map.invalidateSize();
-            }
-          }, 50);
-          setTimeout(() => {
-            if (map) map.invalidateSize();
-          }, 300);
+          requestAnimationFrame(() => {
+            if (!map) initLeafletMap();
+            refreshMapSize();
+            setTimeout(refreshMapSize, 180);
+            setTimeout(refreshMapSize, 450);
+          });
         }
 
         if (window.lucide) lucide.createIcons();
       }
 
+      function toggleMoreMenu() {
+        const menu = document.getElementById('mobile-more-menu');
+        const button = document.querySelector('.rk-mobile-dock button[aria-controls="mobile-more-menu"]');
+        const opening = menu.classList.contains('hidden');
+        if (!opening) {
+          closeMoreMenu();
+          return;
+        }
+        menu.classList.remove('hidden');
+        button?.setAttribute('aria-expanded', 'true');
+        menu.querySelector('[role="menuitem"]')?.focus();
+      }
+
+      function closeMoreMenu(restoreFocus = true) {
+        const menu = document.getElementById('mobile-more-menu');
+        if (!menu || menu.classList.contains('hidden')) return;
+        menu.classList.add('hidden');
+        const button = document.querySelector('.rk-mobile-dock button[aria-controls="mobile-more-menu"]');
+        button?.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) button?.focus();
+        else if (menu.contains(document.activeElement)) document.activeElement.blur();
+      }
+
+      function handleMoreMenuKeydown(event) {
+        const menu = document.getElementById('mobile-more-menu');
+        const items = [...menu.querySelectorAll('[role="menuitem"]')];
+        const currentIndex = items.indexOf(document.activeElement);
+        let nextIndex = null;
+        if (event.key === 'ArrowDown') nextIndex = (currentIndex + 1) % items.length;
+        else if (event.key === 'ArrowUp') nextIndex = (currentIndex - 1 + items.length) % items.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = items.length - 1;
+        if (nextIndex !== null) {
+          event.preventDefault();
+          items[nextIndex]?.focus();
+        }
+      }
+
       // ================= LEAFLET MAP ENGINE (ZERO API KEY REQUIRED) =================
       let map = null;
+      let mapResizeFrame = 0;
+      function refreshMapSize() {
+        if (!map || document.getElementById('screen-map')?.classList.contains('hidden')) return;
+        cancelAnimationFrame(mapResizeFrame);
+        mapResizeFrame = requestAnimationFrame(() => map?.invalidateSize({ pan: false }));
+      }
       let activeTileLayer = null;
       let currentTileStyle = 'dark';
       let mapLayers = {
@@ -3557,8 +3860,10 @@
           if (btn) {
             if (k === styleKey) {
               btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500 text-slate-950 transition border border-cyan-400";
+              btn.setAttribute('aria-pressed', 'true');
             } else {
               btn.className = "px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-white bg-slate-800/80 transition border border-slate-700";
+              btn.setAttribute('aria-pressed', 'false');
             }
           }
         });
@@ -3717,9 +4022,11 @@
         if (isCurrentlyVisible) {
           layers.forEach(l => map.removeLayer(l));
           btn.classList.add('opacity-40');
+          btn.setAttribute('aria-pressed', 'false');
         } else {
           layers.forEach(l => l.addTo(map));
           btn.classList.remove('opacity-40');
+          btn.setAttribute('aria-pressed', 'true');
         }
       }
 
@@ -3906,10 +4213,12 @@
         currentScanMode = type;
         document.querySelectorAll('.fraud-tab').forEach(b => {
           b.className = "fraud-tab px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200";
+          b.setAttribute('aria-selected', 'false');
         });
         const activeBtn = document.getElementById(`btn-fraud-${type.toLowerCase()}`);
         if (activeBtn) {
           activeBtn.className = "fraud-tab active px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+          activeBtn.setAttribute('aria-selected', 'true');
         }
 
         const inputEl = document.getElementById('fraud-input');
@@ -3934,7 +4243,10 @@
         try {
           const result = await apiRequest('/api/fraud/scans', { method: 'POST', body: JSON.stringify({ input_type: currentScanMode, input: text }) });
           const scan = result.scan;
-          applyVerdict(scan.title, scan.severity, scan.risk_score, scan.triggers, scan.explanation, scan.recommendation);
+          const summaryTitle = scan.result_summary?.split(':', 1)[0];
+          const title = scan.title || summaryTitle || 'Scan result';
+          const severity = scan.severity || ({ HIGH_RISK: 'High risk indicators', SUSPICIOUS: 'Suspicious indicators', SAFE: 'No obvious threat indicators' }[scan.risk_level] || 'Review result');
+          applyVerdict(title, severity, scan.risk_score, scan.triggers, scan.explanation, scan.recommendation);
           scanStatus.textContent = 'Scan summary saved. The complete message or URL was not stored.';
           return;
         } catch (error) {
@@ -4292,13 +4604,17 @@
       }
 
       // ================= EMERGENCY CONTACTS (LOCAL STORAGE) =================
-      async function loadContacts() {
+      let contactRecords = [];
+      let editingContactId = null;
+      let contactModalOpener = null;
+
+      async function loadContacts(successMessage = '') {
         const status = document.getElementById('contacts-status');
         status.textContent = 'Loading contacts…';
         try {
           const result = await apiRequest('/api/contacts');
           renderContacts(result.contacts);
-          status.textContent = '';
+          status.textContent = successMessage;
         } catch (error) {
           status.textContent = error.message;
           renderContacts([]);
@@ -4306,50 +4622,97 @@
       }
 
       function renderContacts(contacts) {
+        contactRecords = Array.isArray(contacts) ? contacts : [];
         const list = document.getElementById('contacts-list');
-        if (!contacts.length) {
+        if (!contactRecords.length) {
           list.textContent = '';
           const empty = document.createElement('div');
-          empty.className = 'p-6 text-center text-slate-400 text-xs';
+          empty.className = 'rk-subpanel p-6 text-center text-slate-300 text-sm';
           empty.textContent = 'No emergency contacts saved yet. Add your trusted guardians.';
           list.appendChild(empty);
           return;
         }
-        list.innerHTML = contacts.map(c => {
+        list.innerHTML = contactRecords.map(c => {
           const id = Number(c.id);
-          return '<div class="bg-[#131e36] p-4 rounded-xl border border-slate-700/60 flex items-center justify-between">' +
+          return '<div class="rk-contact-card rk-subpanel bg-[#131e36] p-4 rounded-xl border border-slate-700/60 flex items-center justify-between">' +
             '<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-rose-400 font-bold">' + escapeHtml(String(c.name).slice(0, 1)) + '</div>' +
             '<div><h4 class="font-bold text-white text-sm">' + escapeHtml(c.name) + '</h4><div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5"><span class="text-rose-400 font-medium">' + escapeHtml(c.phone) + '</span><span>•</span><span>' + escapeHtml(c.relationship) + '</span></div></div></div>' +
-            '<div class="flex items-center gap-2"><a href="tel:' + encodeURIComponent(c.phone) + '" aria-label="Call contact" class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"><i data-lucide="phone" class="w-4 h-4"></i></a>' +
-            '<button onclick="deleteContact(' + id + ')" class="p-2 rounded-lg bg-slate-800 text-slate-400 border border-slate-700" aria-label="Delete contact"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>';
+            '<div class="flex items-center gap-1.5"><a href="tel:' + encodeURIComponent(c.phone) + '" aria-label="Call ' + escapeHtml(c.name) + '" class="p-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"><i data-lucide="phone" class="w-4 h-4"></i></a>' +
+            '<button type="button" onclick="showEditContactModal(' + id + ', this)" class="p-2 rounded-lg bg-cyan-500/15 text-cyan-200 border border-cyan-500/30" aria-label="Edit ' + escapeHtml(c.name) + '"><i data-lucide="pencil" class="w-4 h-4"></i></button>' +
+            '<button type="button" onclick="deleteContact(' + id + ')" class="p-2 rounded-lg bg-slate-800 text-slate-400 border border-slate-700" aria-label="Delete ' + escapeHtml(c.name) + '"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>';
         }).join('');
         if (window.lucide) lucide.createIcons();
       }
 
-      function showAddContactModal() {
+      function setContactModalMode(isEditing) {
+        document.getElementById('contact-modal-heading').textContent = isEditing ? 'Edit Emergency Contact' : 'Add Emergency Contact';
+        document.getElementById('contact-modal-submit').textContent = isEditing ? 'Save Changes' : 'Save Contact';
+      }
+
+      function showAddContactModal(opener) {
+        closeMoreMenu();
+        editingContactId = null;
+        contactModalOpener = opener || document.querySelector('#screen-contacts .rk-contact-heading button');
+        document.getElementById('input-contact-name').value = '';
+        document.getElementById('input-contact-phone').value = '';
+        document.getElementById('input-contact-rel').value = '';
+        setContactModalMode(false);
         document.getElementById('contact-form-status').textContent = '';
         document.getElementById('contact-modal').classList.remove('hidden');
+        requestAnimationFrame(() => document.getElementById('input-contact-name').focus());
+      }
+
+      function showEditContactModal(id, opener) {
+        const contact = contactRecords.find(item => Number(item.id) === Number(id));
+        if (!contact) {
+          document.getElementById('contacts-status').textContent = 'That contact is no longer available. Refresh the contact list and try again.';
+          return;
+        }
+        closeMoreMenu();
+        editingContactId = Number(contact.id);
+        contactModalOpener = opener || null;
+        document.getElementById('input-contact-name').value = contact.name;
+        document.getElementById('input-contact-phone').value = contact.phone;
+        document.getElementById('input-contact-rel').value = contact.relationship || '';
+        setContactModalMode(true);
+        document.getElementById('contact-form-status').textContent = '';
+        document.getElementById('contact-modal').classList.remove('hidden');
+        requestAnimationFrame(() => document.getElementById('input-contact-name').focus());
       }
 
       function closeAddContactModal() {
         document.getElementById('contact-modal').classList.add('hidden');
+        document.getElementById('contact-form-status').textContent = '';
+        const opener = contactModalOpener;
+        editingContactId = null;
+        contactModalOpener = null;
+        if (opener?.isConnected) opener.focus();
+        else document.querySelector('#screen-contacts .rk-contact-heading button')?.focus();
       }
 
-      async function saveNewContact() {
+      async function saveContact(event) {
+        event.preventDefault();
+        if (document.getElementById('contact-modal-submit').disabled) return;
+        const contactId = editingContactId;
+        const isEditing = contactId !== null;
         const name = document.getElementById('input-contact-name').value.trim();
         const phone = document.getElementById('input-contact-phone').value.trim();
         const relationship = document.getElementById('input-contact-rel').value.trim() || 'Guardian';
         const status = document.getElementById('contact-form-status');
         if (!name || !phone) { status.textContent = 'Please enter both name and phone number.'; return; }
-        status.textContent = 'Saving contact…';
+        const submit = document.getElementById('contact-modal-submit');
+        submit.disabled = true;
+        status.textContent = isEditing ? 'Updating contact…' : 'Saving contact…';
         try {
-          await apiRequest('/api/contacts', { method: 'POST', body: JSON.stringify({ name, phone, relationship }) });
+          const contactPath = isEditing ? `/api/contacts/${encodeURIComponent(contactId)}` : '/api/contacts';
+          await apiRequest(contactPath, { method: isEditing ? 'PUT' : 'POST', body: JSON.stringify({ name, phone, relationship }) });
           document.getElementById('input-contact-name').value = '';
           document.getElementById('input-contact-phone').value = '';
           document.getElementById('input-contact-rel').value = '';
           closeAddContactModal();
-          await loadContacts();
+          await loadContacts(isEditing ? 'Contact updated.' : 'Contact added.');
         } catch (error) { status.textContent = error.message; }
+        finally { submit.disabled = false; }
       }
 
       async function deleteContact(id) {
@@ -4370,7 +4733,7 @@
           if (!result.alerts.length) {
             list.textContent = 'No alerts recorded.';
           } else {
-            list.innerHTML = result.alerts.map(alert => '<div class="flex justify-between gap-3 border-b border-slate-800 py-2"><span>' + escapeHtml(alert.alert_type) + ' · ' + escapeHtml(alert.status) + '<small class="block text-slate-500">' + escapeHtml(alert.message) + '</small></span><time class="text-slate-500">' + escapeHtml(new Date(alert.created_at).toLocaleString()) + '</time></div>').join('');
+            list.innerHTML = result.alerts.map(alert => '<div class="rk-subpanel flex flex-wrap justify-between gap-3 border-b border-slate-800 p-3"><span><strong class="text-slate-100">' + escapeHtml(alert.alert_type) + '</strong> · ' + escapeHtml(alert.status) + '<small class="block text-slate-400">' + escapeHtml(alert.message) + '</small></span><time class="text-slate-400" datetime="' + escapeHtml(new Date(alert.created_at).toISOString()) + '">' + escapeHtml(new Date(alert.created_at).toLocaleString()) + '</time></div>').join('');
           }
           status.textContent = '';
         } catch (error) { status.textContent = error.message; list.textContent = ''; }
@@ -4414,6 +4777,7 @@
       let sosCompleting = false;
 
       async function triggerSosCountdown() {
+        closeMoreMenu(false);
         if (!authToken) { document.getElementById('auth-overlay').classList.remove('hidden'); return; }
         if (sosTimer) clearInterval(sosTimer);
         sosParentAlertId = null;
@@ -4563,6 +4927,7 @@
               </div>
               <div class="bg-[#162238] border border-slate-800 rounded-2xl rounded-tl-sm p-4 text-xs text-slate-200 max-w-xl leading-relaxed space-y-2">
                 <p>${escapeHtml(aiReply)}</p>
+                <p class="text-slate-400">General reference only; not live verification or emergency guidance.</p>
               </div>
             </div>
           `;
@@ -4574,6 +4939,50 @@
       // Initialize on DOM Ready
       window.addEventListener('DOMContentLoaded', () => {
         setCity('mysuru');
+        switchTab('home');
+        const moreMenu = document.getElementById('mobile-more-menu');
+        const moreButton = document.querySelector('.rk-mobile-dock button[aria-controls="mobile-more-menu"]');
+        moreMenu.addEventListener('keydown', handleMoreMenuKeydown);
+        moreMenu.addEventListener('focusout', () => setTimeout(() => {
+          if (!moreMenu.contains(document.activeElement) && !moreButton.contains(document.activeElement)) closeMoreMenu(false);
+        }, 0));
+        document.addEventListener('pointerdown', event => {
+          if (!moreMenu.classList.contains('hidden') && !moreMenu.contains(event.target) && !moreButton.contains(event.target)) closeMoreMenu(false);
+        });
+        let keyboardBaseHeight = Math.max(window.innerHeight, window.visualViewport?.height || 0);
+        const updateKeyboardState = () => {
+          const viewport = window.visualViewport;
+          const active = document.activeElement;
+          const isTextEntry = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+          const currentHeight = viewport?.height || window.innerHeight;
+          if (!isTextEntry) keyboardBaseHeight = currentHeight;
+          const keyboardVisible = window.innerWidth <= 900 && isTextEntry && (keyboardBaseHeight - currentHeight > 120);
+          document.body.classList.toggle('keyboard-open', Boolean(keyboardVisible));
+          if (keyboardVisible) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        };
+        window.addEventListener('resize', updateKeyboardState, { passive: true });
+        window.visualViewport?.addEventListener('resize', updateKeyboardState, { passive: true });
+        window.visualViewport?.addEventListener('scroll', updateKeyboardState, { passive: true });
+        document.addEventListener('focusin', () => {
+          if (!document.body.classList.contains('keyboard-open')) keyboardBaseHeight = Math.max(window.innerHeight, window.visualViewport?.height || 0);
+          setTimeout(updateKeyboardState, 80);
+        });
+        document.addEventListener('focusout', () => setTimeout(updateKeyboardState, 100));
+        window.addEventListener('resize', refreshMapSize, { passive: true });
+        window.addEventListener('orientationchange', () => {
+          keyboardBaseHeight = Math.max(window.innerHeight, window.visualViewport?.height || 0);
+          updateKeyboardState();
+          setTimeout(refreshMapSize, 250);
+        }, { passive: true });
+        window.visualViewport?.addEventListener('resize', refreshMapSize, { passive: true });
+        document.addEventListener('keydown', event => {
+          if (event.key !== 'Escape') return;
+          closeMoreMenu(true);
+          const contactModal = document.getElementById('contact-modal');
+          if (!contactModal.classList.contains('hidden')) closeAddContactModal();
+          const sosModal = document.getElementById('sos-modal');
+          if (!sosModal.classList.contains('hidden')) cancelSosCountdown();
+        });
         restoreSession();
       });
     </script>
