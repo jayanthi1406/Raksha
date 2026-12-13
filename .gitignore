@@ -2,6 +2,17 @@
 .env*
 !.env.example
 
+# Node and web build output.
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Operating system noise.
+.DS_Store
+Thumbs.db
+
 # Local database files and sidecars.
 *.sqlite
 *.sqlite-*
@@ -10,8 +21,30 @@
 *.db
 *.db-*
 
-# Local backups may contain account and contact data.
+# Local backups may contain account, contact, or configuration data.
 backups/
 *.backup
 *.bak
+*.save
 *.dump
+
+# Android local configuration and generated output.
+.gradle/
+local.properties
+*.apk
+*.aab
+*.aar
+*.ap_
+*.dex
+*.class
+.externalNativeBuild/
+.cxx/
+google-services.json
+
+# Android signing credentials.
+*.jks
+*.keystore
+*.p12
+*.pfx
+key.properties
+signing.properties

@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import path from 'path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 
 function capacitorApiConfig(apiBaseUrl: string, androidBuild: boolean) {
@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
     plugins: [capacitorApiConfig(apiBaseUrl, mode === 'android'), react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': fileURLToPath(new URL('.', import.meta.url)),
       },
     },
     server: {
